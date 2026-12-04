@@ -80,7 +80,7 @@ func (r *ApicastReconciler) Reconcile() (reconcile.Result, error) {
 		apicastHTTPSEnvVarMutator,
 		apicastProxyConfigurationsEnvVarMutator,
 		apicastServiceCacheSizeEnvVarMutator,
-		apicastCABundleEnvVarMutator,
+		reconcilers.CABundleEnvVarMutator,
 		apicastVolumeMountsMutator,
 		apicastVolumesMutator,
 		apicastCustomPolicyAnnotationsMutator,  // Should be always after volume mutator
@@ -124,7 +124,7 @@ func (r *ApicastReconciler) Reconcile() (reconcile.Result, error) {
 		apicastHTTPSEnvVarMutator,
 		apicastProxyConfigurationsEnvVarMutator,
 		apicastServiceCacheSizeEnvVarMutator,
-		apicastCABundleEnvVarMutator,
+		reconcilers.CABundleEnvVarMutator,
 		apicastVolumeMountsMutator,
 		apicastVolumesMutator,
 		apicastCustomPolicyAnnotationsMutator,  // Should be always after volume mutator
@@ -331,10 +331,6 @@ func apicastProxyConfigurationsEnvVarMutator(desired, existing *k8sappsv1.Deploy
 
 func apicastServiceCacheSizeEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	return reconcilers.DeploymentEnvVarReconciler(desired, existing, "APICAST_SERVICE_CACHE_SIZE"), nil
-}
-
-func apicastCABundleEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
-	return reconcilers.DeploymentEnvVarReconciler(desired, existing, "SSL_CERT_FILE"), nil
 }
 
 func portsMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {

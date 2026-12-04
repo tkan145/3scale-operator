@@ -198,7 +198,7 @@ func (r *SystemReconciler) Reconcile() (reconcile.Result, error) {
 			r.systemZyncEnvVarMutator,
 			r.systemDatabaseTLSEnvVarMutator,
 			r.systemRedisTLSEnvVarMutator,
-			r.systemCABundleEnvVarMutator,
+			reconcilers.CABundleEnvVarMutator,
 			systemDeploymentVolumesMutator,
 			systemDeploymentInitContainerVolumeMountsMutator,
 			systemDeploymentContainerVolumeMountsMutator,
@@ -267,7 +267,7 @@ func (r *SystemReconciler) Reconcile() (reconcile.Result, error) {
 		r.systemZyncEnvVarMutator,
 		r.systemDatabaseTLSEnvVarMutator,
 		r.systemRedisTLSEnvVarMutator,
-		r.systemCABundleEnvVarMutator,
+		reconcilers.CABundleEnvVarMutator,
 		sidekiqDeploymentVolumesMutator,
 		sidekiqDeploymentInitContainerVolumeMountsMutator,
 		sidekiqDeploymentContainerVolumeMountsMutator,
@@ -386,7 +386,6 @@ func (r *SystemReconciler) ReconcileSystemAppHookJob(desired *batchv1.Job, targe
 	component.SetSystemAppHookRevision(desired, targetRevision)
 
 	lookup, err := helper.LookupJob(r.Context(), desired, r.Client())
-
 	if err != nil {
 		// Always create the hook job if it doesn't exist - we use its annotation to record reconciliation state
 		if k8serr.IsNotFound(err) {
@@ -639,10 +638,6 @@ func (r *SystemReconciler) systemRedisTLSEnvVarMutator(desired, existing *k8sapp
 	}
 
 	return changed, nil
-}
-
-func (r *SystemReconciler) systemCABundleEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
-	return reconcilers.DeploymentEnvVarReconciler(desired, existing, "SSL_CERT_FILE"), nil
 }
 
 func systemDeploymentVolumesMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
