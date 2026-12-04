@@ -214,63 +214,35 @@ func Backend(apimanager *appsv1alpha1.APIManager, client client.Client) (*compon
 
 func (r *BackendReconciler) backendRedisTLSEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	// Reconcile EnvVar only for Redis TLS
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"CONFIG_REDIS_CA_FILE",
 		"CONFIG_REDIS_CERT",
 		"CONFIG_REDIS_PRIVATE_KEY",
 		"CONFIG_REDIS_SSL",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func (r *BackendReconciler) backendQueuesRedisTLSEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	// Reconcile EnvVar only for Redis QUEUES TLS
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"CONFIG_QUEUES_CA_FILE",
 		"CONFIG_QUEUES_CERT",
 		"CONFIG_QUEUES_PRIVATE_KEY",
 		"CONFIG_QUEUES_SSL",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func (r *BackendReconciler) backendRedisAsyncReconciler(desired, existing *k8sappsv1.Deployment) (bool, error) {
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"CONFIG_REDIS_ASYNC",
 		"LISTENER_WORKERS",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func (r *BackendReconciler) workerRedisAsyncReconciler(desired, existing *k8sappsv1.Deployment) (bool, error) {
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"CONFIG_REDIS_ASYNC",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func backendDeploymentVolumesMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {

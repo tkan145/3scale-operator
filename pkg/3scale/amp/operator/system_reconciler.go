@@ -601,9 +601,7 @@ func System(cr *appsv1alpha1.APIManager, client k8sclient.Client) (*component.Sy
 
 func (r *SystemReconciler) systemDatabaseTLSEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	// Reconcile EnvVar only for TLS
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"DATABASE_SSL_CA",
 		"DATABASE_SSL_CERT",
 		"DATABASE_SSL_KEY",
@@ -611,19 +609,12 @@ func (r *SystemReconciler) systemDatabaseTLSEnvVarMutator(desired, existing *k8s
 		"DB_SSL_CA",
 		"DB_SSL_CERT",
 		"DB_SSL_KEY",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func (r *SystemReconciler) systemRedisTLSEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	// Reconcile EnvVar only for Redis TLS for Porta - system-app and system-sidekiq
-	var changed bool
-
-	for _, envVar := range []string{
+	return reconcilers.DeploymentEnvVarsReconciler(desired, existing, []string{
 		"REDIS_CA_FILE",
 		"REDIS_CLIENT_CERT",
 		"REDIS_PRIVATE_KEY",
@@ -632,12 +623,7 @@ func (r *SystemReconciler) systemRedisTLSEnvVarMutator(desired, existing *k8sapp
 		"BACKEND_REDIS_CLIENT_CERT",
 		"BACKEND_REDIS_PRIVATE_KEY",
 		"BACKEND_REDIS_SSL",
-	} {
-		tmpChanged := reconcilers.DeploymentEnvVarReconciler(desired, existing, envVar)
-		changed = changed || tmpChanged
-	}
-
-	return changed, nil
+	}), nil
 }
 
 func systemDeploymentVolumesMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {

@@ -201,6 +201,14 @@ func DeploymentEnvVarReconciler(desired, existing *k8sappsv1.Deployment, envVar 
 	return updated
 }
 
+func DeploymentEnvVarsReconciler(desired, existing *k8sappsv1.Deployment, envVars []string) bool {
+	var changed bool
+	for _, envVar := range envVars {
+		changed = DeploymentEnvVarReconciler(desired, existing, envVar) || changed
+	}
+	return changed
+}
+
 // CABundleEnvVarMutator reconciles the SSL_CERT_FILE env var used for CA bundle mounting
 func CABundleEnvVarMutator(desired, existing *k8sappsv1.Deployment) (bool, error) {
 	return DeploymentEnvVarReconciler(desired, existing, "SSL_CERT_FILE"), nil

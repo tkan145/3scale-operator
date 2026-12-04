@@ -533,6 +533,82 @@ func TestDeploymentEnvVarReconciler(t *testing.T) {
 	})
 }
 
+func TestDeploymentEnvVarsReconciler(t *testing.T) {
+	dFactory := func(containers []corev1.Container) *k8sappsv1.Deployment {
+		return &k8sappsv1.Deployment{
+			TypeMeta:   metav1.TypeMeta{Kind: "Deployment", APIVersion: "apps.openshift.io/v1"},
+			ObjectMeta: metav1.ObjectMeta{Name: "myDeployment", Namespace: "myNS"},
+			Spec: k8sappsv1.DeploymentSpec{
+				Template: corev1.PodTemplateSpec{
+					Spec: corev1.PodSpec{
+						Containers: containers,
+					},
+				},
+			},
+		}
+	}
+
+	cases := []struct {
+		testName           string
+		existingContainers []corev1.Container
+		desiredContainers  []corev1.Container
+		envVars            []string
+		expectedResult     bool
+	}{
+		{
+			testName: "No EnvVars changed",
+			existingContainers: []corev1.Container{
+				{Name: "container1", Env: []corev1.EnvVar{{Name: "A", Value: "valueA"}, {Name: "B", Value: "valueB"}}},
+			},
+			desiredContainers: []corev1.Container{
+				{Name: "container1", Env: []corev1.EnvVar{{Name: "A", Value: "valueA"}, {Name: "B", Value: "valueB"}}},
+			},
+			envVars:        []string{"A", "B"},
+			expectedResult: false,
+		},
+		{
+			testName: "Some EnvVars changed",
+			existingContainers: []corev1.Container{
+				{Name: "container1", Env: []corev1.EnvVar{{Name: "A", Value: "valueA"}, {Name: "B", Value: "valueB"}}},
+			},
+			desiredContainers: []corev1.Container{
+				{Name: "container1", Env: []corev1.EnvVar{{Name: "A", Value: "valueA"}, {Name: "B", Value: "newValueB"}}},
+			},
+			envVars:        []string{"A", "B"},
+			expectedResult: true,
+		},
+		{
+			testName: "Different number of containers should return false",
+			existingContainers: []corev1.Container{
+				{Name: "container1"},
+				{Name: "container2"},
+			},
+			desiredContainers: []corev1.Container{
+				{Name: "container1"},
+			},
+			envVars:        []string{"A", "B"},
+			expectedResult: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.testName, func(subT *testing.T) {
+			existing := dFactory(tc.existingContainers)
+			desired := dFactory(tc.desiredContainers)
+
+			changed := DeploymentEnvVarsReconciler(desired, existing, tc.envVars)
+			if changed != tc.expectedResult {
+				subT.Fatalf("result failed, expected: %t, got: %t", tc.expectedResult, changed)
+			}
+			if tc.expectedResult {
+				if !reflect.DeepEqual(existing.Spec.Template.Spec.Containers[0].Env, desired.Spec.Template.Spec.Containers[0].Env) {
+					subT.Fatal(cmp.Diff(existing.Spec.Template.Spec.Containers[0].Env, desired.Spec.Template.Spec.Containers[0].Env))
+				}
+			}
+		})
+	}
+}
+
 func TestDeploymentPodTemplateLabelsMutator(t *testing.T) {
 	dFactory := func(labels map[string]string) *k8sappsv1.Deployment {
 		return &k8sappsv1.Deployment{
